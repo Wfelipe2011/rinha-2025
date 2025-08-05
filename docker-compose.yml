@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  web1:
+    image: oven/bun:slim
+    volumes:
+      - ./app:/app
+      - shared-sqlite-db:/data
+    working_dir: /app
+    command: ["bun", "src/server.ts"]
+    networks:
+      - payment-processor
+    deploy:
+      resources:
+        limits:
+          cpus: "0.7"
+          memory: "175MB"
+
+  web2:
+    image: oven/bun:slim
+    volumes:
+      - ./app:/app
+      - shared-sqlite-db:/data
+    working_dir: /app
+    command: ["bun", "src/server.ts"]
+    networks:
+      - payment-processor
+    deploy:
+      resources:
+        limits:
+          cpus: "0.7"
+          memory: "175MB"
+
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    ports:
+      - "9999:9999"
+    depends_on:
+      - web1
+      - web2
+    networks:
+      - payment-processor  # <<< ADICIONE ESTA LINHA
+volumes:
+  shared-sqlite-db:
+
+networks:
+  payment-processor:
+    external: true
